@@ -58,3 +58,4 @@
 #define MSP_ELRS_BACKPACK_GET_VERSION           0x0381  // get the bacpack firmware version
 #define MSP_ELRS_BACKPACK_GET_STATUS            0x0382  // get the status of the backpack
 #define MSP_ELRS_BACKPACK_SET_PTR               0x0383  // forwarded back to TX backpack
+#define MSP_ELRS_BACKPACK_RESTORE_BIND          0x0384  // restore the VRx's six-byte bind UID over its host UART

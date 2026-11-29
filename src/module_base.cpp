@@ -18,6 +18,9 @@ bool BindingExpired(uint32_t now);
 extern uint8_t backpackVersion[];
 extern bool headTrackingEnabled;
 void sendMSPViaEspnow(mspPacket_t *packet);
+#if defined(HDZERO_BACKPACK) && defined(PLATFORM_ESP32) && defined(NO_AUTOBIND)
+bool RestoreGoggleBinding(const uint8_t *uid, size_t length);
+#endif
 
 void
 ModuleBase::Init()
@@ -157,6 +160,13 @@ MSPModuleBase::Loop(uint32_t now)
                 memcpy(&response[1], firmwareOptions.uid, 6);
                 sendResponse(MSP_ELRS_BACKPACK_GET_STATUS, response, sizeof(response));
             }
+#if defined(HDZERO_BACKPACK) && defined(PLATFORM_ESP32) && defined(NO_AUTOBIND)
+            else if (packet->function == MSP_ELRS_BACKPACK_RESTORE_BIND && packet->type == MSP_PACKET_COMMAND)
+            {
+                const uint8_t reply = RestoreGoggleBinding(packet->payload, packet->payloadSize) ? 'O' : 'F';
+                sendResponse(MSP_ELRS_BACKPACK_RESTORE_BIND, &reply, 1);
+            }
+#endif
             else if (packet->function == MSP_ELRS_BACKPACK_SET_PTR && headTrackingEnabled)
             {
                 ptrChannelData[0] = packet->payload[0] + (packet->payload[1] << 8);

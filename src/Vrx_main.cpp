@@ -412,6 +412,24 @@ void resetBootCounter()
   config.Commit();
 }
 
+#if defined(HDZERO_BACKPACK) && defined(PLATFORM_ESP32) && defined(NO_AUTOBIND)
+bool RestoreGoggleBinding(const uint8_t *uid, size_t length)
+{
+  const uint8_t unbound[sizeof(firmwareOptions.uid)] = {};
+  if (length != sizeof(unbound) || (uid[0] & 1) || memcmp(uid, unbound, length) == 0 ||
+      connectionState != running || rebootTime != 0)
+    return false;
+  if (firmwareOptions.hasUID)
+    return memcmp(uid, firmwareOptions.uid, length) == 0;
+
+  config.SetGroupAddress(uid);
+  resetBootCounter();
+  // Give the host the acknowledgment before rebooting to load the saved bind.
+  rebootTime = millis() + 200;
+  return true;
+}
+#endif
+
 void checkIfInBindingMode()
 {
   uint8_t bootCounter = config.GetBootCount();
